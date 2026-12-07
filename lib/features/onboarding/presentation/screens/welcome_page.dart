@@ -2,7 +2,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
-import 'package:jamz/screens/login_page.dart';
+import 'package:go_router/go_router.dart';
+import 'package:jamz/app/router/app_router.dart';
 
 class WelcomePage extends StatefulWidget {
   const WelcomePage({super.key});
@@ -74,11 +75,9 @@ class _WelcomePageState extends State<WelcomePage>
     super.dispose();
   }
 
-  void _openLogin() {
-    Navigator.of(context).push(
-      MaterialPageRoute(builder: (BuildContext context) => const LoginPage()),
-    );
-  }
+  void _openLogin() => context.push(AppRoutes.login);
+
+  void _openSignUp() => context.push(AppRoutes.signUp);
 
   Animation<double> _interval(double begin, double end,
       {Curve curve = Curves.easeOutCubic}) {
@@ -170,7 +169,7 @@ class _WelcomePageState extends State<WelcomePage>
                         begin: 0.6,
                         end: 0.88,
                         child: _PressScale(
-                          child: _buildPrimaryButton(onPressed: () {}),
+                          child: _buildPrimaryButton(onPressed: _openSignUp),
                         ),
                       ),
                       const SizedBox(height: 12),

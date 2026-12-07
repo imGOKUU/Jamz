@@ -1,14 +1,17 @@
 import 'package:flutter/material.dart';
-import 'package:jamz/screens/welcome_page.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:jamz/app/router/app_router.dart';
+import 'package:jamz/features/auth/presentation/providers/auth_session_provider.dart';
 
-class SplashScreen extends StatefulWidget {
+class SplashScreen extends ConsumerStatefulWidget {
   const SplashScreen({super.key});
 
   @override
-  State<SplashScreen> createState() => _SplashScreenState();
+  ConsumerState<SplashScreen> createState() => _SplashScreenState();
 }
 
-class _SplashScreenState extends State<SplashScreen>
+class _SplashScreenState extends ConsumerState<SplashScreen>
     with TickerProviderStateMixin {
   late AnimationController _scaleController;
   late Animation<double> _scaleAnimation;
@@ -34,9 +37,18 @@ class _SplashScreenState extends State<SplashScreen>
     Future.delayed(const Duration(milliseconds: 300), () {
       _scaleController.forward();
     });
-    Future.delayed(const Duration(seconds: 10),(){
-      Navigator.of(context).pushReplacement(MaterialPageRoute( builder: (BuildContext context) {return const WelcomePage();}));
-    });
+    _continue();
+  }
+
+  /// Waits for the splash animation and the saved session, then routes to
+  /// home (still signed in) or the welcome page.
+  Future<void> _continue() async {
+    final Future<void> minimumDisplay =
+        Future<void>.delayed(const Duration(seconds: 10));
+    final user = await ref.read(authSessionProvider.future);
+    await minimumDisplay;
+    if (!mounted) return;
+    context.go(user != null ? AppRoutes.home : AppRoutes.welcome);
   }
 
   @override
@@ -45,7 +57,6 @@ class _SplashScreenState extends State<SplashScreen>
     _glowController.dispose();
     super.dispose();
   }
-
 
   @override
   Widget build(BuildContext context) {
@@ -70,8 +81,8 @@ class _SplashScreenState extends State<SplashScreen>
                   decoration: BoxDecoration(
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.pinkAccent.withOpacity(
-                          0.6 + (_glowController.value * 0.4),
+                        color: Colors.pinkAccent.withValues(
+                          alpha: 0.6 + (_glowController.value * 0.4),
                         ),
                         blurRadius: 30 + (_glowController.value * 20),
                         spreadRadius: 3 + (_glowController.value * 5),
